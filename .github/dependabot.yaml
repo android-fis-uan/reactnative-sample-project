@@ -3,22 +3,33 @@ updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     open-pull-requests-limit: 5
     groups:
-      react-native-deps:
+      expo-and-rn:
         patterns:
-          - "react*"
-          - "expo*"
+          - "expo"
+          - "expo-*"
+          - "@expo/*"
+          - "react"
+          - "react-dom"
+          - "react-native"
+          - "react-native-*"
+          - "@react-native/*"
+        update-types:
+          - "patch"
     ignore:
-      - package-name: "expo"
+      - dependency-name: "expo"
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
-      - package-name: "expo-*"
+      - dependency-name: "expo-*"
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
-      - package-name: "react-native"
+      - dependency-name: "@expo/*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "react-native"
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
 
   - package-ecosystem: "devcontainers"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+
