@@ -28,7 +28,7 @@
     "react-native-worklets": "0.13.1"
   },
   "devDependencies": {
-    "@types/react": "~19.3.0",
+    "@types/react": "~19.3.3",
     "typescript": "~7.0.2"
   },
   "scripts": {
