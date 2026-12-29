@@ -95,6 +95,18 @@ jobs:
           git push --set-upstream origin "$BRANCH"
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
+      - name: Select pull request token
+        id: token
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          EXPO_UPGRADE_TOKEN: ${{ secrets.EXPO_UPGRADE_TOKEN }}
+        run: |
+          if [ -n "$EXPO_UPGRADE_TOKEN" ] && GH_TOKEN="$EXPO_UPGRADE_TOKEN" gh api "repos/$GITHUB_REPOSITORY" --silent; then
+            echo "use_custom=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::EXPO_UPGRADE_TOKEN is missing or was rejected (expired or revoked?). Falling back to GITHUB_TOKEN, which requires 'Allow GitHub Actions to create and approve pull requests' to be enabled."
+          fi
+
       - name: Create pull request
         if: steps.changes.outputs.changed == 'true'
         uses: actions/github-script@v8
@@ -104,7 +116,7 @@ jobs:
           SOURCE_VERSION: ${{ steps.versions.outputs.source_version }}
           TARGET_VERSION: ${{ steps.versions.outputs.target_version }}
         with:
-          github-token: ${{ secrets.EXPO_UPGRADE_TOKEN }}
+          github-token: ${{ steps.token.outputs.use_custom == 'true' && secrets.EXPO_UPGRADE_TOKEN || github.token }}
           script: |
             const { data: pullRequest } = await github.rest.pulls.create({
               owner: context.repo.owner,
